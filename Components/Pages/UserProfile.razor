@@ -1,0 +1,36 @@
+@page "/profile"
+@rendermode InteractiveServer
+@using App5.Services
+@inject AuthenticationStateService auth
+@implements IDisposable
+
+@* Munazza - 247263 *@
+
+<div class="container mt-4" style="max-width:500px;">
+    <h3>User Profile</h3>
+    <hr />
+
+    @if (auth.IsLoggedIn)
+    {
+        <p>Welcome, <b>@auth.UserName</b>!</p>
+        <p>Login time: @auth.LoginTime</p>
+    }
+    else
+    {
+        <div class="alert alert-danger">
+            You are not logged in. <a href="/login">Go to Login</a>
+        </div>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        auth.OnChange += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        auth.OnChange -= StateHasChanged;
+    }
+}

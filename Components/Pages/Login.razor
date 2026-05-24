@@ -1,0 +1,57 @@
+@page "/login"
+@rendermode InteractiveServer
+@using App5.Services
+@inject AuthenticationStateService auth
+@implements IDisposable
+
+@* Munazza - 247263 *@
+
+<div class="container mt-4" style="max-width:500px;">
+    <h3>Login Page</h3>
+    <hr />
+
+    @if (auth.IsLoggedIn)
+    {
+        <div class="alert alert-success">
+            Logged in as: <b>@auth.UserName</b>
+        </div>
+        <button class="btn btn-danger" @onclick="doLogout">Logout</button>
+    }
+    else
+    {
+        <div class="mb-3">
+            <label>Username</label>
+            <input type="text" class="form-control" @bind="username" />
+        </div>
+        <button class="btn btn-primary" @onclick="doLogin">Login</button>
+    }
+
+    <div class="mt-3">
+        <a href="/profile">Go to Profile page</a>
+    </div>
+</div>
+
+@code {
+    string username = "";
+
+    protected override void OnInitialized()
+    {
+        auth.OnChange += StateHasChanged;
+    }
+
+    void doLogin()
+    {
+        if (!string.IsNullOrWhiteSpace(username))
+            auth.Login(username);
+    }
+
+    void doLogout()
+    {
+        auth.Logout();
+    }
+
+    public void Dispose()
+    {
+        auth.OnChange -= StateHasChanged;
+    }
+}
